@@ -31,6 +31,19 @@ jobs:
           cp .env.example .env
           docker compose --env-file .env.example -f compose.yaml config --quiet
 
+  setup-tool:
+    name: Setup tool tests
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: setup-tool
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover -s tests -v
+
   migration-smoke:
     name: Fresh migration smoke
     runs-on: ubuntu-24.04

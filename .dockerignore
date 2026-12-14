@@ -3,3 +3,4 @@ dist
 .env
 .git
 diagnostics-*.json.gz
+setup-tool/

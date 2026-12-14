@@ -1,0 +1,119 @@
+name: Setup tool (build)
+
+# Builds nebula-community-setup from setup-tool/ only: a single Windows exe and a Linux tar.gz, each with a SHA256SUMS file.
+# Runs by hand (Actions > Setup tool > Run workflow) or on a setup-v* tag. A tag also creates a DRAFT release; a maintainer
+# checks it and publishes it by hand. The Windows build is unsigned until a code-signing certificate is set up.
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["setup-v*"]
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+  PYINSTALLER_VERSION: "6.16.0"
+
+jobs:
+  test:
+    name: Setup tool tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: setup-tool
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: python -m unittest discover -s tests -v
+
+  windows:
+    name: Windows exe
+    needs: test
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: setup-tool
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: python -m pip install "pyinstaller==${{ env.PYINSTALLER_VERSION }}"
+      - name: Build
+        run: |
+          $v = python -c "import community_setup; print(community_setup.__version__)"
+          pyinstaller --noconfirm --clean packaging/community-setup.spec
+          & dist\nebula-community-setup.exe scan
+          if ($LASTEXITCODE -ne 0) { throw "scan failed" }
+          New-Item -ItemType Directory -Force out | Out-Null
+          Move-Item dist\nebula-community-setup.exe "out\NebulaCommunitySetup-$v-unsigned.exe"
+          Get-ChildItem out -Filter *.exe | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } |
+            Out-File -Encoding ascii out\SHA256SUMS-windows.txt
+          Get-Content out\SHA256SUMS-windows.txt
+      - uses: actions/upload-artifact@v5
+        with:
+          name: setup-tool-windows
+          path: setup-tool/out/*
+          if-no-files-found: error
+
+  linux:
+    name: Linux bundle
+    needs: test
+    runs-on: ubuntu-22.04  # older glibc, so the build runs on more distributions
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: setup-tool
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: python -m pip install "pyinstaller==${{ env.PYINSTALLER_VERSION }}"
+      - name: Build
+        run: |
+          set -euo pipefail
+          v=$(python -c "import community_setup; print(community_setup.__version__)")
+          pyinstaller --noconfirm --clean packaging/community-setup.spec
+          ./dist/nebula-community-setup scan
+          mkdir -p out
+          tar -C dist -czf "out/nebula-community-setup-$v-linux-x86_64.tar.gz" nebula-community-setup
+          (cd out && sha256sum *.tar.gz > SHA256SUMS-linux.txt && cat SHA256SUMS-linux.txt)
+      - uses: actions/upload-artifact@v5
+        with:
+          name: setup-tool-linux
+          path: setup-tool/out/*
+          if-no-files-found: error
+
+  release:
+    name: Draft release
+    needs: [windows, linux]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/setup-v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: setup-tool-*
+          merge-multiple: true
+          path: release
+      - name: Create a draft release (not published)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --draft \
+            --title "Community setup tool ${GITHUB_REF_NAME#setup-v}" \
+            --notes "Checks this computer, installs Ollama on Windows with your consent, and downloads models that fit. Verify the SHA256SUMS files before running. The Windows exe is not code-signed yet, so Windows shows an unknown-publisher warning."

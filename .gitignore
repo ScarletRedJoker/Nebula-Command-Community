@@ -3,3 +3,7 @@ dist/
 .env
 diagnostics-*.json.gz
 npm-debug.log*
+setup-tool/build/
+setup-tool/dist/
+setup-tool/out/
+__pycache__/

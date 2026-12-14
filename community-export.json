@@ -3,13 +3,13 @@
   "exporter": "nebula-community-export",
   "communityVersion": "0.1.0",
   "exportTimestamp": "1970-01-01T00:00:00.000Z",
-  "sourceFingerprint": "2cae4ed16ce7da63c1077e7401a269adbe8a3ff6beabb44c005098246b156c52",
-  "treeChecksum": "e76c2888c9878859c8009b40d00bff90f7af854f59e4feee9a2258924eecec06",
+  "sourceFingerprint": "0e18fcd01411b9c36f55935dcf63b6d20d215ea86cfeba64aea8a9c6ba3a8a9d",
+  "treeChecksum": "44e07154e3129f29da9d552522c06f672dd42e5c4226c228a1dc0ab64941db2e",
   "files": [
     {
       "path": ".dockerignore",
-      "sha256": "07cf5fd4e5992b1b9715425316057b415c2d37eb59d3393ab079dc29e319c4e7",
-      "bytes": 49,
+      "sha256": "11bac692f584fc4458826d105ff9c37ce5e0476df6915d1ad57eaae9e2254b6b",
+      "bytes": 62,
       "mode": "644",
       "feature": "community-application"
     },
@@ -50,15 +50,22 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "150397d24b146ed346de45bbba5b4108da967f39a451688498c7b5f3e8bda81a",
-      "bytes": 2144,
+      "sha256": "bcd887a401b4391d9628135686a0448c23596ba86111e0db2183a3c1b759763c",
+      "bytes": 2458,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": ".github/workflows/setup-tool-release.yml",
+      "sha256": "5886a8ac853b3546798338b60cf6eddce2992fb7a11f6d8bd691538a7602428b",
+      "bytes": 4313,
       "mode": "644",
       "feature": "community-application"
     },
     {
       "path": ".gitignore",
-      "sha256": "ee5b800f166a5e5d8b07f81c6c97b140725acfb6121230a62280c2ed5dd17999",
-      "bytes": 61,
+      "sha256": "6c04f3e17a97058aada01a1002a2656970501bf86d6dcd3c0543105a3022ab6f",
+      "bytes": 126,
       "mode": "644",
       "feature": "community-application"
     },
@@ -169,8 +176,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "c1523f51f964b1d6bc505272c464c6ac780f8510b4303276da628eacfed150d5",
-      "bytes": 5641,
+      "sha256": "e7107333af2bef406eadb2b6108e2f4816ea50dab2ac7130f3439b5e04106c5d",
+      "bytes": 5991,
       "mode": "644",
       "feature": "community-application"
     },
@@ -199,6 +206,76 @@
       "path": "SECURITY.md",
       "sha256": "2faba24e01d923531e0eb3b5dde55f5b8921ef995febd928044387b186476a10",
       "bytes": 817,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "setup-tool/community_setup/__init__.py",
+      "sha256": "855aaa7b9aaecf80c526d39997ae6950becdb53bf23b9f6ccdca101773564979",
+      "bytes": 148,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "setup-tool/community_setup/__main__.py",
+      "sha256": "b8a7a359b26dca3e192180ee66440e5fb8a72a3e5efca010b4ab7643f9be56d1",
+      "bytes": 331,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "setup-tool/community_setup/cli.py",
+      "sha256": "55225ad1115f5b9fb6b3bf578c4d2a81d6f445287f52ef7d354a63119e17703b",
+      "bytes": 5516,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "setup-tool/community_setup/hwscan.py",
+      "sha256": "359b74e3a91eacfb05c1c2a5817e94691270142cc877cd2d855b60801775173c",
+      "bytes": 9977,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "setup-tool/community_setup/models.json",
+      "sha256": "ce79f3b57e365ddc4f18dbec42392395f62442f407a79f2e0ea048c2a4d35e9f",
+      "bytes": 423,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "setup-tool/community_setup/models.py",
+      "sha256": "2bc695640738fdb5e1a24bf6ca00de3a7d9b814f631c7ae8e894ba84836fd537",
+      "bytes": 1800,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "setup-tool/community_setup/runtime.py",
+      "sha256": "6f32c3506cc52de34987736b43b147bb9f43e40cf713f2077acf699336e4ab8a",
+      "bytes": 4158,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "setup-tool/packaging/community-setup.spec",
+      "sha256": "5e35824043a763f67b4622714bf6b5073f1bdab18fb071a8f07246fdfa9bb17b",
+      "bytes": 672,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "setup-tool/README.md",
+      "sha256": "2c25dc8a7d54e7c6441880fefa101acd6c7dcccf894c78a3b76b386257f8a058",
+      "bytes": 1918,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "setup-tool/tests/test_setup.py",
+      "sha256": "c5d3df98b315dea59bde86c7062a7a0389d0f26e24220e395ccaf99a3255739e",
+      "bytes": 4388,
       "mode": "644",
       "feature": "community-application"
     },

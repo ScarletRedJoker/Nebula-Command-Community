@@ -1,0 +1,8 @@
+{
+  "_note": "min_vram_mb is measured against the computer's largest GPU. Models with min_vram_mb 0 also run on the CPU, slowly.",
+  "models": [
+    {"tag": "llama3.2:1b", "min_vram_mb": 0, "note": "small assistant, runs without a GPU"},
+    {"tag": "llama3.2:3b", "min_vram_mb": 4000, "note": "everyday assistant"},
+    {"tag": "gemma3:12b", "min_vram_mb": 10000, "note": "larger model for GPUs with 10 GB or more"}
+  ]
+}

@@ -61,6 +61,12 @@ psql "$DATABASE_URL" -f migrations/001_initial.sql
 psql "$DATABASE_URL" -f migrations/002_seed.sql
 ```
 
+## Setup tool
+
+`setup-tool/` holds `nebula-community-setup`, a small standard-library program that checks a computer's GPU and memory,
+installs Ollama on Windows with your consent, and downloads models that fit. Ready-made Windows and Linux builds are attached to
+this repository's GitHub Releases; see [setup-tool/README.md](setup-tool/README.md).
+
 ## Configuration
 
 Inference destinations are configured only through `.env`: `OLLAMA_URL`, `OPENAI_COMPATIBLE_URL`, and `COMFYUI_URL`. Browser Settings select the chat provider/model only; no unauthenticated browser request can select an upstream destination. Provider/model preferences and the latest 40 chat messages are stored in browser local storage. API keys are session-only. Conversation and image-job history is also written to PostgreSQL when configured.
