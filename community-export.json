@@ -3,8 +3,8 @@
   "exporter": "nebula-community-export",
   "communityVersion": "0.1.0",
   "exportTimestamp": "1970-01-01T00:00:00.000Z",
-  "sourceFingerprint": "0e18fcd01411b9c36f55935dcf63b6d20d215ea86cfeba64aea8a9c6ba3a8a9d",
-  "treeChecksum": "44e07154e3129f29da9d552522c06f672dd42e5c4226c228a1dc0ab64941db2e",
+  "sourceFingerprint": "4e436f4354b550a3411bafde72f6cc66b6b1c3d0c6bfdcb6b02177ed40ef1b59",
+  "treeChecksum": "75f971316dd57eacd8ac73cfdb712e82a56b4b115f06ea555b192a60d1f89831",
   "files": [
     {
       "path": ".dockerignore",
@@ -52,6 +52,13 @@
       "path": ".github/workflows/ci.yml",
       "sha256": "bcd887a401b4391d9628135686a0448c23596ba86111e0db2183a3c1b759763c",
       "bytes": 2458,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": ".github/workflows/remote-control.yml",
+      "sha256": "9a2c5d76c009b0e455c6f9b87cbd2cb26a474a0685c087e574ca88ec63e9934a",
+      "bytes": 3677,
       "mode": "644",
       "feature": "community-application"
     },
@@ -176,8 +183,71 @@
     },
     {
       "path": "README.md",
-      "sha256": "e7107333af2bef406eadb2b6108e2f4816ea50dab2ac7130f3439b5e04106c5d",
-      "bytes": 5991,
+      "sha256": "1b8cb57f52b19f5b7ad1c9958c3812e2c9e62747e07951f7d6c80b07e69c7b5b",
+      "bytes": 6345,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "remote-control/linux/claude-remote-control.service.in",
+      "sha256": "3645923c9ed54d4f246390b7862aa6473c8ebfc4fa8a3e16a482999e3596ca4c",
+      "bytes": 2208,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "remote-control/linux/install.sh",
+      "sha256": "9ca5814e758ff267a00797dce0b5a0f9563e796866b80fcc46deaa1ce2f53c2e",
+      "bytes": 10954,
+      "mode": "755",
+      "feature": "community-application"
+    },
+    {
+      "path": "remote-control/README.md",
+      "sha256": "b6e0a3016122da26de8f8911ef5047bcc5f38ff084f0ecedd27202d97928ded9",
+      "bytes": 3462,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "remote-control/tests/linux/test-install.sh",
+      "sha256": "2d8698f407068bb9fef7362d8df845fab484cd3f196adc21aed8c3296a9024dd",
+      "bytes": 7732,
+      "mode": "755",
+      "feature": "community-application"
+    },
+    {
+      "path": "remote-control/tests/windows/helpers/TestHelpers.psm1",
+      "sha256": "b909db3a5f6ff1a5d0b38f62d25d080f287dba036f3e7a62615980429fdb3d04",
+      "bytes": 2105,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "remote-control/tests/windows/RemoteControl.Tests.ps1",
+      "sha256": "a70833f61c8fa3be4533770049354b5d7d26820affd05958b961c06ca1579472",
+      "bytes": 8486,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "remote-control/tests/windows/stubs/claude-stub.cs",
+      "sha256": "f2357f7eea508833f0df574d6c62abf7e25c436c8c6b94fa383aacc46fead4cf",
+      "bytes": 2175,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "remote-control/windows/Install-ClaudeRemote.ps1",
+      "sha256": "079dcec4d4b9e3f5825cbb5a886f13050b4d2a2bd097789c520da706b45e9515",
+      "bytes": 11737,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "remote-control/windows/run-claude-rc.ps1",
+      "sha256": "c5a80e3116679cfef050f2a85fde4a22255aaba606af3252e7df8e86fc807826",
+      "bytes": 2375,
       "mode": "644",
       "feature": "community-application"
     },

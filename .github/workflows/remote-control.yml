@@ -1,0 +1,89 @@
+name: Remote Control installers
+
+# Tests the Linux and Windows installers in remote-control/ on fresh GitHub-hosted machines.
+# A remote-control-v* tag also builds a zip with a SHA256SUMS file and creates a DRAFT release;
+# a maintainer checks it and publishes it by hand.
+
+on:
+  push:
+    paths: ["remote-control/**", ".github/workflows/remote-control.yml"]
+    tags: ["remote-control-v*"]
+  pull_request:
+    paths: ["remote-control/**", ".github/workflows/remote-control.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux installer tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: shellcheck remote-control/linux/install.sh remote-control/tests/linux/test-install.sh
+      - run: bash remote-control/tests/linux/test-install.sh
+
+  windows:
+    name: Windows installer tests
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install Pester 5 and PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Set-PSRepository PSGallery -InstallationPolicy Trusted
+          Install-Module Pester -MinimumVersion 5.5.0 -MaximumVersion 5.99.99 -Scope CurrentUser -Force -SkipPublisherCheck
+          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+      - name: Lint (errors fail)
+        shell: pwsh
+        run: |
+          $all = Invoke-ScriptAnalyzer -Path remote-control -Recurse -Settings PSGallery
+          $all | Format-Table -AutoSize | Out-String -Width 200 | Write-Output
+          if (@($all | Where-Object Severity -eq 'Error').Count) { exit 1 }
+      - name: Parse under Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          $bad = 0
+          Get-ChildItem remote-control -Recurse -Include *.ps1, *.psm1 | ForEach-Object {
+            $tokens = $null; $errs = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errs) | Out-Null
+            foreach ($e in $errs) { Write-Output ("{0}:{1}: {2}" -f $_.Name, $e.Extent.StartLineNumber, $e.Message); $bad++ }
+          }
+          if ($bad) { exit 1 }
+      - name: Install and run tests
+        shell: pwsh
+        run: |
+          Import-Module Pester -MinimumVersion 5.5.0 -MaximumVersion 5.99.99
+          $cfg = New-PesterConfiguration
+          $cfg.Run.Path = 'remote-control/tests/windows'
+          $cfg.Run.Exit = $true
+          $cfg.Output.Verbosity = 'Detailed'
+          Invoke-Pester -Configuration $cfg
+
+  release:
+    name: Draft release
+    needs: [linux, windows]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/remote-control-v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build the zip
+        run: |
+          set -euo pipefail
+          v="${GITHUB_REF_NAME#remote-control-v}"
+          mkdir -p out
+          zip -r -X "out/claude-remote-control-$v.zip" remote-control -x 'remote-control/tests/*'
+          (cd out && sha256sum *.zip > SHA256SUMS.txt && cat SHA256SUMS.txt)
+      - name: Create a draft release (not published)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --draft \
+            --title "Remote Control installers ${GITHUB_REF_NAME#remote-control-v}" \
+            --notes "Keeps Claude Code Remote Control (with Chrome) running on a Linux desktop (systemd user service) or a Windows PC (Startup shortcut). See remote-control/README.md inside the zip. Check the zip against SHA256SUMS.txt."

@@ -67,6 +67,12 @@ psql "$DATABASE_URL" -f migrations/002_seed.sql
 installs Ollama on Windows with your consent, and downloads models that fit. Ready-made Windows and Linux builds are attached to
 this repository's GitHub Releases; see [setup-tool/README.md](setup-tool/README.md).
 
+## Remote Control installers
+
+`remote-control/` keeps Claude Code Remote Control, with Chrome, running on a Linux desktop or a Windows PC, so you can
+reach that computer's sessions from claude.ai/code or the Claude app. Each install runs under one account with that
+person's own Claude sign-in. See [remote-control/README.md](remote-control/README.md).
+
 ## Configuration
 
 Inference destinations are configured only through `.env`: `OLLAMA_URL`, `OPENAI_COMPATIBLE_URL`, and `COMFYUI_URL`. Browser Settings select the chat provider/model only; no unauthenticated browser request can select an upstream destination. Provider/model preferences and the latest 40 chat messages are stored in browser local storage. API keys are session-only. Conversation and image-job history is also written to PostgreSQL when configured.

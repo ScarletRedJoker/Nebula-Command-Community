@@ -1,0 +1,43 @@
+# Claude Code Remote Control server, with Chrome, for your desktop session.
+# Template: install.sh fills in @CLAUDE_BIN@, @FOLDER@ and @CLAUDE_DIR@ and writes
+# ~/.config/systemd/user/claude-remote-control.service. Edit this file, not the installed copy.
+[Unit]
+Description=Claude Code Remote Control server (Chrome on)
+Documentation=https://code.claude.com/docs/en/remote-control
+# Chrome and the Claude extension live in the graphical session, so this runs with it:
+# it starts when you log in to the desktop and stops when you log out.
+After=graphical-session.target network-online.target
+PartOf=graphical-session.target
+Wants=network-online.target
+# Never stop retrying. The backoff below caps the retry rate instead.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=@FOLDER@
+Environment=HOME=%h
+Environment=PATH=@CLAUDE_DIR@:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+# RC_NAME (session title shown at claude.ai/code) and RC_SPAWN (worktree or same-dir).
+# install.sh writes this file; edit it and restart the service to change them.
+EnvironmentFile=%h/.config/claude-remote-control/env
+# Remote Control and --chrome need the /login (claude.ai) sign-in. Any of these in the
+# user manager's environment would switch the server to key auth and make it refuse to start.
+UnsetEnvironment=ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN CLAUDE_CODE_OAUTH_TOKEN
+ExecStart=@CLAUDE_BIN@ remote-control --chrome --spawn ${RC_SPAWN} --name ${RC_NAME}
+# No terminal here: the first-run "Trust ...?" and "Enable Remote Control?" questions must be
+# answered once by hand (see README). Until then the server exits with code 1.
+StandardInput=null
+# Restart on any exit. In server mode the process exits after ~10 minutes without network,
+# and the docs don't say with which exit code, so on-failure could miss that case.
+# Backoff: 15s, growing over 6 steps to at most 10 minutes between tries.
+Restart=always
+RestartSec=15
+RestartSteps=6
+RestartMaxDelaySec=10min
+# SIGINT is what Ctrl+C sends; it lets the server stop its sessions cleanly so they can be
+# brought back with `claude remote-control --continue` for about 4 hours.
+KillSignal=SIGINT
+TimeoutStopSec=30
+
+[Install]
+WantedBy=graphical-session.target
