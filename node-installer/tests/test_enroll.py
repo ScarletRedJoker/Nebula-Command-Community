@@ -206,3 +206,22 @@ def test_pool_facts_reports_tailnet_ip_and_share_token_only(tmp_path, monkeypatc
     assert cli._pool_facts(tmp_path) == {"tailnet_ip": "100.99.1.2", "share_token": "T" * 40}
     monkeypatch.setattr(hwscan, "_call", lambda run, argv, timeout=20: "")
     assert cli._pool_facts(tmp_path / "empty") == {}
+
+
+def test_plan_only_sync_shows_the_dashboards_models(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(portal.urllib.request, "urlopen", FakePortal())
+    cli.main(["--state-dir", str(tmp_path), "--node-id", "n1", "enroll", "--portal", PORTAL, "--code", CODE])
+    key = node_env(tmp_path)["NEBULA_NODE_SIGNING_KEY"]
+    import time
+    doc = {"node_id": "n1", "revision": 2, "issued_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "components": [], "remove": [],
+           "models": ["nomic-embed-text", "qwen2.5-coder:7b", "gpt-5"]}
+    doc["signature"] = portal.sign(doc, key)
+    monkeypatch.setattr(portal.urllib.request, "urlopen", FakePortal(answer=doc))
+    monkeypatch.setattr(cli.models, "installed_tags", lambda *a, **k: {"nomic-embed-text"})
+    capsys.readouterr()
+    assert cli.main(["--state-dir", str(tmp_path), "sync"]) == 0
+    out = capsys.readouterr().out
+    assert "ok      model nomic-embed-text" in out and "already here" in out
+    assert "pull    model qwen2.5-coder:7b" in out
+    assert "skip    model gpt-5" in out and "never pulled" in out
+    assert "plan only" in out

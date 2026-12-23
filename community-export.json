@@ -3,8 +3,8 @@
   "exporter": "nebula-community-export",
   "communityVersion": "0.1.0",
   "exportTimestamp": "1970-01-01T00:00:00.000Z",
-  "sourceFingerprint": "075f67de2bea70bd439b6e729709929b1bd513deec385078fbf2d18a105df84b",
-  "treeChecksum": "c7f2d43abd815e0986e7b4df38d6100c3f6048e7184a8308b9fe6673ec9b00cc",
+  "sourceFingerprint": "c5da16028b835072012210e6dbc57f30e1087c9b6fa0a5923e7eac322be14054",
+  "treeChecksum": "2bdc22e0c5614fbc66ea7c348bad289e9195b824f275a3846fe535b3fbe913fa",
   "files": [
     {
       "path": ".dockerignore",
@@ -57,8 +57,8 @@
     },
     {
       "path": ".github/workflows/node-installer.yml",
-      "sha256": "ae865e7888308d147c4f451f290c8b4e729da4d0cf6e0548b7be69f2d21ce13f",
-      "bytes": 5682,
+      "sha256": "fa33a6199f9bf1f511e010c8d84ca16c85cb278914b26a5832ec3c9e5a820664",
+      "bytes": 6078,
       "mode": "644",
       "feature": "community-application"
     },
@@ -197,8 +197,8 @@
     },
     {
       "path": "node-installer/nebula_installer/cli.py",
-      "sha256": "55469c6b4fa0e21039ffebd21d2b9a5e59156878edebbf47dcec9725991ffe4c",
-      "bytes": 35589,
+      "sha256": "954f5caca3a59fc5d8669b49fb50d051fac036c01c6e1db76702f2c60dda25f8",
+      "bytes": 36955,
       "mode": "644",
       "feature": "community-application"
     },
@@ -253,8 +253,8 @@
     },
     {
       "path": "node-installer/nebula_installer/hub.py",
-      "sha256": "1b09ea8fca3957e8127c90c5f3a665186b993064d759e77e1a15ecbece1c4250",
-      "bytes": 17814,
+      "sha256": "5f3c36259a9661bbba60d31699023216ef88f21c3dee9a18da58ff2e8907d1d8",
+      "bytes": 18297,
       "mode": "644",
       "feature": "community-application"
     },
@@ -435,8 +435,8 @@
     },
     {
       "path": "node-installer/tests/test_enroll.py",
-      "sha256": "9990933710ab7a4901f6576a9ac74422f0a5042c4b651dad946c31faf57b7228",
-      "bytes": 10741,
+      "sha256": "a54e7bd82e1c0545fb70cbf8f16bfef3df47a4984162085ecb4ee22c8e30e8ca",
+      "bytes": 11859,
       "mode": "644",
       "feature": "community-application"
     },

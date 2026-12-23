@@ -290,7 +290,7 @@ def run_hub(action: str, ids: list[str], items: list[Item], components: dict[str
                 if not ok:
                     result.ok = False
                     result.lines.append(f"FAILED {t}: {msg}")
-        return result
+        return _summarise(result, chosen, "removed", ctx.dry_run)
 
     newly: list[str] = []
     if comp_ids:
@@ -335,6 +335,15 @@ def run_hub(action: str, ids: list[str], items: list[Item], components: dict[str
         allow = consent.load(state.dir)
         if allow is not None:
             consent.allow(state.dir, [], features=["models"])
+    return _summarise(result, chosen, "updated" if action == "update" else "installed", ctx.dry_run)
+
+
+def _summarise(result: HubResult, chosen: list[Item], verb: str, dry_run: bool) -> HubResult:
+    """One closing line per item, so a run never ends on its plan line alone."""
+    if dry_run:
+        result.lines.append("nothing changed (dry run)")
+    elif result.ok:
+        result.lines += [f"done    {i.id}: {verb}" for i in chosen]
     return result
 
 

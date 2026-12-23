@@ -259,6 +259,7 @@ def cmd_sync(args: argparse.Namespace) -> int:
     actions = make_plan(comps, state, allowed, list(desired.get("remove", [])), system=platformx.system())
     _show_plan(actions)
     if not args.apply:
+        _show_model_plan(desired)
         print("plan only; add --apply to apply revision", desired["revision"])
         return 0
     ctx = _ctx(args, dry_run=False)
@@ -285,6 +286,24 @@ def cmd_sync(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _show_model_plan(desired: dict) -> None:
+    """Plan-only sync: show the dashboard's desired models and what --apply would do with each, so the plan isn't silent about them."""
+    from . import hub
+    tags = [t for t in desired.get("models") or [] if isinstance(t, str)]
+    if not tags:
+        return
+    for tag in tags:
+        if hub.is_protected_model(tag):
+            print(f"  skip    model {tag:<16} protected gateway alias, never pulled")
+    for step in hub.desired_models_plan(tags, models.installed_tags()):
+        if step["action"] == "pull":
+            print(f"  pull    model {step['tag']}")
+        elif step["action"] == "noop":
+            print(f"  ok      model {step['tag']:<16} already here")
+        else:
+            print(f"  ?       model {step['tag']:<16} {step.get('reason', 'unknown')}")
+
+
 def _sync_models(args: argparse.Namespace, desired: dict, results: list[dict]) -> list[dict]:
     """Pull the desired state's models that Ollama lacks (add-only; protected gateway aliases are never pulled). Skipped when a
     component failed, and on a machine whose owner didn't choose model downloads in setup."""
@@ -304,6 +323,10 @@ def _sync_models(args: argparse.Namespace, desired: dict, results: list[dict]) -
             audit(Path(args.state_dir), "model_pull", tag=step["tag"], rc=rc, source="desired_state")
             out.append({"tag": step["tag"], "ok": rc == 0, "action": "pull"})
         else:
+            if step["action"] == "noop":
+                print(f"  ok      {step['tag']} already here")
+            else:
+                print(f"  failed  {step['tag']}: {step.get('reason', step['action'])}")
             out.append({"tag": step["tag"], "ok": step["action"] == "noop", "action": step["action"]})
     return out
 
@@ -328,6 +351,12 @@ def cmd_hub(args: argparse.Namespace) -> int:
         return run_hub_window(args, hub, comps, state, items, facts, lambda dry: _ctx(args, dry_run=dry))
     if args.action in ("list", "status"):
         rows = hub.listing(items, facts, state, comps, models.installed_tags())
+        if args.ids:
+            unknown = sorted(set(args.ids) - {r["id"] for r in rows})
+            if unknown:
+                print(f"hub: not in the hub catalog: {', '.join(unknown)}", file=sys.stderr)
+                return 2
+            rows = [r for r in rows if r["id"] in args.ids]
         if args.kind:
             rows = [r for r in rows if r["kind"] == args.kind]
         if args.json:

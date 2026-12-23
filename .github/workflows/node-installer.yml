@@ -125,10 +125,15 @@ jobs:
         with:
           name: node-installer-windows
           path: release
-      - name: Create a draft release (not published)
+      - name: Create a draft release (not published), or add the files to the release this tag came from
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # A release published from the Releases page creates its tag, which runs this job: attach the files to it.
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --clobber
+            exit 0
+          fi
           gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --draft \
             --title "Nebula node installer ${GITHUB_REF_NAME#node-v}" \
             --notes "Adds a Windows PC to a Nebula Command network as a contributor node; its owner chooses what is installed and shared. See node-installer/README.md. Check the exe against SHA256SUMS-windows.txt. It is not code-signed, so Windows shows an unknown-publisher warning."
