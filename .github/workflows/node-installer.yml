@@ -1,8 +1,10 @@
 name: Node installer
 
 # Tests node-installer/ and builds the Windows setup exe from it: PyInstaller, then NSIS, with a SHA256SUMS file.
-# Runs on changes, by hand (Actions > Node installer > Run workflow) or on a node-v* tag. A tag also creates a DRAFT release;
-# a maintainer checks it and publishes it by hand. The build is unsigned until a code-signing certificate is set up.
+# Runs on changes, by hand (Actions > Node installer > Run workflow) or on a node-v* tag. A push to main publishes the release
+# node-v<version> by itself the first time that version is built, so PCs can download it with no sign-in; bump
+# nebula_installer/__version__ to publish the next one. A node-v* tag pushed by hand still creates a DRAFT release to check
+# and publish. The build is unsigned until a code-signing certificate is set up.
 # Optional repository variables NODE_PORTAL_URL and NODE_RELAY_URL build those addresses into the exe; without them setup asks.
 
 on:
@@ -51,6 +53,8 @@ jobs:
     needs: test
     runs-on: windows-2025
     timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.short }}
     defaults:
       run:
         shell: pwsh
@@ -136,4 +140,37 @@ jobs:
           fi
           gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --draft \
             --title "Nebula node installer ${GITHUB_REF_NAME#node-v}" \
+            --notes "Adds a Windows PC to a Nebula Command network as a contributor node; its owner chooses what is installed and shared. See node-installer/README.md. Check the exe against SHA256SUMS-windows.txt. It is not code-signed, so Windows shows an unknown-publisher warning."
+
+  publish:
+    name: Publish release for a new version
+    needs: windows
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: node-installer-publish
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: node-installer-windows
+          path: release
+      - name: Publish node-v<version> if it doesn't exist yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.windows.outputs.version }}
+        run: |
+          tag="node-v$VERSION"
+          if [ -z "$VERSION" ]; then echo "no version from the build" >&2; exit 1; fi
+          # A release for this version already exists: leave it as it is, so nodes never see the same version change.
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "$tag already exists; bump nebula_installer/__version__ to publish a new one"
+            exit 0
+          fi
+          # The tag is made with this job's token, which starts no new workflow run.
+          gh release create "$tag" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Nebula node installer $VERSION" \
             --notes "Adds a Windows PC to a Nebula Command network as a contributor node; its owner chooses what is installed and shared. See node-installer/README.md. Check the exe against SHA256SUMS-windows.txt. It is not code-signed, so Windows shows an unknown-publisher warning."
