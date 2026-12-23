@@ -400,6 +400,38 @@ def test_gate_on_a_tailnet_address_also_listens_on_loopback_for_the_link_worker(
         t.join(5)
 
 
+def test_gate_serves_loopback_at_once_and_adds_the_tailnet_address_when_it_appears(tmp_path):
+    import socket
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    try:
+        with socket.socket() as s:
+            s.bind(("127.0.0.2", port))
+    except OSError:
+        pytest.skip("this system cannot bind 127.0.0.2")
+    shareproxy.write_token(tmp_path, TOKEN)
+    shareproxy.write_limits(tmp_path, ShareLimits(max_vram_mb=6144, port=port))
+    answers = iter(["", "127.0.0.2"])
+    stop = threading.Event()
+    t = threading.Thread(target=shareproxy.serve, args=(tmp_path,),
+                         kwargs={"stop": stop, "find_tailnet": lambda: next(answers, "127.0.0.2"), "tailnet_retry_seconds": 0.2}, daemon=True)
+    t.start()
+    try:
+        for host in ("127.0.0.1", "127.0.0.2"):
+            status = None
+            for _ in range(50):
+                try:
+                    status = call(f"http://{host}:{port}", "GET", "/nebula/health", token=None)[0]
+                    break
+                except OSError:
+                    time.sleep(0.1)
+            assert status == 200, host
+    finally:
+        stop.set()
+        t.join(5)
+
+
 def test_live_gate_limits_parallel_requests_and_pauses(live_gate):
     base = live_gate.url
     slow = threading.Thread(target=call, args=(base, "POST", "/api/chat", {"model": "llama3.2:3b", "messages": [], "options": {"temperature": 9}}))

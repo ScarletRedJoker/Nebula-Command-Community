@@ -14,6 +14,7 @@ Run: nebula-install --state-dir DIR share-proxy run [--bind ADDR]. Limits are re
 from __future__ import annotations
 
 import hmac
+import os
 import http.client
 import json
 import re
@@ -420,43 +421,72 @@ def load_limits(state_dir: Path, path: Path | None = None) -> ShareLimits:
     return validate_share(raw)
 
 
+def _tailscale_cli() -> str:
+    """The Tailscale CLI, also when it isn't on PATH (the share gate's service account often has a bare PATH on Windows)."""
+    found = shutil.which("tailscale")
+    if found:
+        return found
+    for base in (os.environ.get("ProgramFiles", "C:\\Program Files"), "C:\\Program Files"):
+        exe = Path(base) / "Tailscale" / "tailscale.exe"
+        if exe.is_file():
+            return str(exe)
+    return ""
+
+
 def tailnet_address(run=subprocess.run) -> str:
-    if shutil.which("tailscale") is None:
+    exe = _tailscale_cli()
+    if not exe:
         return ""
     try:
-        return parse_tailscale_ip(run(["tailscale", "ip", "-4"], capture_output=True, text=True, timeout=20, check=False).stdout)
+        return parse_tailscale_ip(run([exe, "ip", "-4"], capture_output=True, text=True, timeout=20, check=False).stdout)
     except (OSError, subprocess.SubprocessError):
         return ""
 
 
 def serve(state_dir: Path, bind: str | None = None, stop: threading.Event | None = None, watch_seconds: int = 15,
-          token_file: Path | None = None, limits_file: Path | None = None, log_dir: Path | None = None) -> int:
-    """Blocking. Waits for the tailnet address when no --bind is given, never falls back to all interfaces."""
+          token_file: Path | None = None, limits_file: Path | None = None, log_dir: Path | None = None,
+          find_tailnet: Callable[[], str] | None = None, tailnet_retry_seconds: float = 30) -> int:
+    """Blocking. Always listens on 127.0.0.1 (for the Nebula Link worker) straight away, and also on the tailnet address: the one
+    given with --bind, or the one Tailscale reports, looked for again every 30 s until it appears. Never on all interfaces."""
     stop = stop or threading.Event()
+    find_tailnet = find_tailnet or tailnet_address
     shared = read_token(state_dir, token_file)
     if len(shared) < 24:
         print("no share token found: run setup with the token from the network's owner")
         return 2
     limits_path = limits_file or share_dir(state_dir) / "limits.json"
     limits = load_limits(state_dir, limits_path)
-    while not bind and not stop.is_set():
-        bind = tailnet_address()
-        if not bind:
-            stop.wait(30)
-    if stop.is_set():
-        return 0
     gate = Gate(limits, shared, state_dir)
     log_path = (log_dir or share_dir(state_dir)) / "requests.log"
-    server = Server((bind, limits.port), gate, Upstream(limits.upstream), log_path)
-    servers = [server]
-    if bind != "127.0.0.1":
-        # Also listen on this PC only, for the Nebula Link worker (it always calls 127.0.0.1). Same gate, token and limits.
+    servers: list[Server] = []
+    servers_lock = threading.Lock()
+
+    def start(addr: str) -> bool:
         try:
-            local = Server(("127.0.0.1", limits.port), gate, Upstream(limits.upstream), log_path)
-            local.log_lock = server.log_lock
-            servers.append(local)
+            srv = Server((addr, limits.port), gate, Upstream(limits.upstream), log_path)
         except OSError as exc:
-            print(f"share gate: could not also listen on 127.0.0.1:{limits.port} ({exc.__class__.__name__}); the Link worker cannot reach it")
+            print(f"share gate: could not listen on {addr}:{limits.port} ({exc.__class__.__name__})")
+            return False
+        with servers_lock:
+            if servers:
+                srv.log_lock = servers[0].log_lock
+            servers.append(srv)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        print(f"share gate on {addr}:{limits.port} -> {limits.upstream} (token required)")
+        return True
+
+    if not start("127.0.0.1"):
+        return 1
+    if bind and bind != "127.0.0.1":
+        start(bind)
+    elif not bind:
+        def look_for_tailnet() -> None:
+            while not stop.is_set():
+                addr = find_tailnet()
+                if addr and start(addr):
+                    return
+                stop.wait(tailnet_retry_seconds)
+        threading.Thread(target=look_for_tailnet, daemon=True).start()
     mtime = limits_path.stat().st_mtime if limits_path.exists() else 0.0
 
     def watcher() -> None:
@@ -470,27 +500,26 @@ def serve(state_dir: Path, bind: str | None = None, stop: threading.Event | None
                     mtime, gate.limits = cur, load_limits(state_dir, limits_path)
                     if gate.limits.max_parallel_jobs != old:
                         gate.slots = threading.BoundedSemaphore(gate.limits.max_parallel_jobs)
-                inflight = sum(s.inflight for s in servers)
+                with servers_lock:
+                    current = list(servers)
+                inflight = sum(s.inflight for s in current)
                 check_busy(gate, inflight)
                 paused = bool(gate.pause_reason())
                 if paused and not was_paused and inflight == 0:
                     with gate.lock:
                         for model in sorted(gate.loaded_by_us):
-                            server.upstream.unload(model)
+                            current[0].upstream.unload(model)
                         gate.loaded_by_us.clear()
                 was_paused = paused
             except Exception:  # noqa: BLE001 - the watcher must keep running; a failed tick changes nothing
                 continue
 
     threading.Thread(target=watcher, daemon=True).start()
-    threading.Thread(target=lambda: (stop.wait(), [s.shutdown() for s in servers]), daemon=True).start()
-    for extra in servers[1:]:
-        threading.Thread(target=extra.serve_forever, daemon=True).start()
-    where = " and ".join(f"{s.server_address[0]}:{limits.port}" for s in servers)
-    print(f"share gate on {where} -> {limits.upstream} (token required)")
-    server.serve_forever()
-    for s in servers:
-        s.server_close()
+    stop.wait()
+    with servers_lock:
+        for s in servers:
+            s.shutdown()
+            s.server_close()
     return 0
 
 
