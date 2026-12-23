@@ -433,14 +433,33 @@ def _tailscale_cli() -> str:
     return ""
 
 
-def tailnet_address(run=subprocess.run) -> str:
-    exe = _tailscale_cli()
-    if not exe:
+def route_address(probe: str = "100.100.100.100") -> str:
+    """This PC's own tailnet address, read from the route to Tailscale's service address. Sends nothing (a UDP connect only picks
+    the outgoing interface) and needs no Tailscale CLI, so it also works for the gate's LOCAL SERVICE account."""
+    import ipaddress
+    import socket
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect((probe, 53))
+            addr = s.getsockname()[0]
+    except OSError:
         return ""
     try:
-        return parse_tailscale_ip(run([exe, "ip", "-4"], capture_output=True, text=True, timeout=20, check=False).stdout)
-    except (OSError, subprocess.SubprocessError):
+        return addr if ipaddress.ip_address(addr) in ipaddress.ip_network("100.64.0.0/10") else ""
+    except ValueError:
         return ""
+
+
+def tailnet_address(run=subprocess.run, route: Callable[[], str] = route_address) -> str:
+    exe = _tailscale_cli()
+    if exe:
+        try:
+            found = parse_tailscale_ip(run([exe, "ip", "-4"], capture_output=True, text=True, timeout=20, check=False).stdout)
+            if found:
+                return found
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return route()
 
 
 def serve(state_dir: Path, bind: str | None = None, stop: threading.Event | None = None, watch_seconds: int = 15,

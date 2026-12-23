@@ -3,8 +3,8 @@
   "exporter": "nebula-community-export",
   "communityVersion": "0.1.0",
   "exportTimestamp": "1970-01-01T00:00:00.000Z",
-  "sourceFingerprint": "1f3a744525d08a28d9e7d50686595b3095524b5b5808b18d37a3455f4234bca3",
-  "treeChecksum": "dab5efdd53cc190779f89727eb3fbab129597486399cc6a4cf20bcc5f4bd2125",
+  "sourceFingerprint": "7348a7cda0ef79039c61ebcc50f2e364520ac9e3b41f4492b2a0989d3f8b8807",
+  "treeChecksum": "ebad786d68e2094cfeb10b82d795af3e87844f464a28ad69b038f1d29f4aec03",
   "files": [
     {
       "path": ".dockerignore",
@@ -190,7 +190,7 @@
     },
     {
       "path": "node-installer/nebula_installer/__init__.py",
-      "sha256": "b124265737f6492742da86c43d6dc6e4ae3b9c20615fa3b37a051eec7f9eb652",
+      "sha256": "df205960eaf59618f57d1c48e36d67c034427f65a89cbfbd6d5e1108830b5c05",
       "bytes": 239,
       "mode": "644",
       "feature": "community-application"
@@ -358,8 +358,8 @@
     },
     {
       "path": "node-installer/nebula_installer/shareproxy.py",
-      "sha256": "bbcbbe6a029970f72ea7c16d2eed604ccb37bdc2e72f7decc8191b5d5e7c3644",
-      "bytes": 24065,
+      "sha256": "2bb5636b2628713eb0c4e965c58e40365d19e00475c630547c1e9ebbb9a71e8a",
+      "bytes": 24847,
       "mode": "644",
       "feature": "community-application"
     },
@@ -456,8 +456,8 @@
     },
     {
       "path": "node-installer/tests/test_node_setup.py",
-      "sha256": "282d825aa2b3c05706eae835f88f7289833a678484923f135345bdfc9b008bbb",
-      "bytes": 42827,
+      "sha256": "269c666f2a077c2ea1f09c33129c36d41aa25997b8c6d147d8c4c0f0999d9b79",
+      "bytes": 43589,
       "mode": "644",
       "feature": "community-application"
     },

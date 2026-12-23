@@ -746,3 +746,16 @@ def test_installer_stops_everything_it_runs_before_replacing_files():
     for needle in ('/End /TN "\\Nebula\\ShareGate"', '/End /TN "\\Nebula\\LinkWorker"', "/IM nebula-node.exe", "/IM nebula-node-update.exe"):
         assert -1 < nsi.index(needle) < copy_at, needle
     assert nsi.index('/Run /TN "\\Nebula\\LinkWorker"') > copy_at
+
+
+def test_tailnet_address_falls_back_to_the_route_when_the_cli_gives_nothing(monkeypatch):
+    monkeypatch.setattr(shareproxy, "_tailscale_cli", lambda: "")
+    assert shareproxy.tailnet_address(route=lambda: "100.70.0.9") == "100.70.0.9"
+    monkeypatch.setattr(shareproxy, "_tailscale_cli", lambda: "tailscale.exe")
+    failing = lambda *a, **k: subprocess.CompletedProcess(a, 1, stdout="", stderr="access denied")  # noqa: E731
+    assert shareproxy.tailnet_address(run=failing, route=lambda: "100.70.0.9") == "100.70.0.9"
+    assert shareproxy.tailnet_address(run=failing, route=lambda: "") == ""
+
+
+def test_route_address_only_answers_with_a_tailnet_address():
+    assert shareproxy.route_address("127.0.0.1") == ""  # loopback route: not a tailnet address
