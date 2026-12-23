@@ -438,6 +438,7 @@ def test_tailnet_join_needs_accepted_terms_to_install(tmp_path, monkeypatch):
         nodesteps.tailnet_join(tmp_path, "my-pc", run=lambda *a, **k: proc(), windows=True)
     consent.save(tmp_path, ["join", "tailnet"], [], {}, ["tailnet"])
     calls = []
+    monkeypatch.setattr(nodesteps, "winget_present", lambda: True)
     monkeypatch.setattr(nodesteps, "tailscale_exe", lambda: None if not calls else "ts.exe")
     with pytest.raises(nodesteps.StepFailed, match="no Tailscale auth key"):
         nodesteps.tailnet_join(tmp_path, "my-pc", run=lambda argv, **k: calls.append(argv) or proc(), windows=True)
@@ -446,7 +447,7 @@ def test_tailnet_join_needs_accepted_terms_to_install(tmp_path, monkeypatch):
 
 def test_ollama_left_alone_when_present(tmp_path, monkeypatch):
     monkeypatch.setattr(nodesteps, "ollama_exe", lambda: "ollama.exe")
-    assert "left as it is" in nodesteps.ollama_install(tmp_path, run=lambda *a, **k: pytest.fail("must not run"))
+    assert "left as it is" in nodesteps.ollama_install(tmp_path, run=lambda *a, **k: pytest.fail("must not run"), ensure=lambda: "Ollama is running")
 
 
 def test_share_gate_task_runs_as_local_service_with_tailnet_only_firewall(tmp_path, monkeypatch):
@@ -668,3 +669,48 @@ def test_local_only_is_an_accepted_flag_and_consent_defaults_to_network(tmp_path
     assert cli.build_parser().parse_args(["setup", "--local-only"]).local_only is True
     consent.save(tmp_path, ["join"], ["node-identity"], {})
     assert json.loads(consent.path(tmp_path).read_text(encoding="utf-8"))["mode"] == "network"
+
+
+# ---- Ollama started when installed but not running ---------------------------------------------------------------------------
+def test_ensure_ollama_running_starts_the_tray_app_as_the_user_and_waits(tmp_path, monkeypatch):
+    exe = tmp_path / "ollama.exe"
+    exe.write_text("x")
+    (tmp_path / "ollama app.exe").write_text("x")
+    monkeypatch.setattr(nodesteps, "ollama_exe", lambda: str(exe))
+    answers = iter([False, False, True])
+    started = []
+    msg = nodesteps.ensure_ollama_running(probe=lambda: next(answers), popen=lambda argv, **kw: started.append(argv), sleep=lambda s: None,
+                                          windows=True)
+    assert msg == "started Ollama"
+    assert started[0][0].lower().endswith("explorer.exe") and started[0][1].endswith("ollama app.exe")
+
+
+def test_ensure_ollama_running_leaves_a_running_ollama_alone_and_reports_a_missing_one(tmp_path, monkeypatch):
+    monkeypatch.setattr(nodesteps, "ollama_exe", lambda: None)
+    fail = lambda *a, **k: pytest.fail("must not start anything")  # noqa: E731
+    assert nodesteps.ensure_ollama_running(probe=lambda: True, popen=fail) == "Ollama is running"
+    assert nodesteps.ensure_ollama_running(probe=lambda: False, popen=fail) == "Ollama is not installed"
+
+
+def test_ensure_ollama_running_gives_up_with_a_next_step(tmp_path, monkeypatch):
+    exe = tmp_path / "ollama.exe"
+    exe.write_text("x")
+    monkeypatch.setattr(nodesteps, "ollama_exe", lambda: str(exe))
+    started = []
+    msg = nodesteps.ensure_ollama_running(probe=lambda: False, popen=lambda argv, **kw: started.append(argv), sleep=lambda s: None,
+                                          wait_seconds=9, windows=True)
+    assert started and started[0][1] == "serve" and "did not answer" in msg
+
+
+def test_winget_missing_says_what_to_install(monkeypatch):
+    monkeypatch.setattr(nodesteps, "winget_present", lambda: False)
+    with pytest.raises(nodesteps.StepFailed, match="App Installer"):
+        nodesteps.winget_install("Ollama.Ollama", run=lambda *a, **k: pytest.fail("must not run"))
+
+
+def test_installer_stops_everything_it_runs_before_replacing_files():
+    nsi = (Path(__file__).resolve().parent.parent / "packaging" / "nebula-node.nsi").read_text(encoding="utf-8")
+    copy_at = nsi.index('File /r "${SRC}')
+    for needle in ('/End /TN "\\Nebula\\ShareGate"', '/End /TN "\\Nebula\\LinkWorker"', "/IM nebula-node.exe", "/IM nebula-node-update.exe"):
+        assert -1 < nsi.index(needle) < copy_at, needle
+    assert nsi.index('/Run /TN "\\Nebula\\LinkWorker"') > copy_at

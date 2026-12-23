@@ -213,8 +213,9 @@ def pull_recommended(root: Path, run=subprocess.run) -> Callable[[ShareLimits, d
         wanted = models.select(models.load_models(root / "models" / "models.json"), cap)
         exe = ollama_exe()
         if not exe:
-            return ["models: Ollama is not reachable yet; sign in again and run `nebula-node models --apply`"]
-        out = []
+            return ["models: Ollama is not installed; run Nebula node setup again and tick the local AI runtime"]
+        from .nodesteps import ensure_ollama_running
+        out = [f"models: {ensure_ollama_running()}"]
         for m in models.plan_models(wanted, models.installed_tags()):
             if m["action"] == "pull":
                 rc = run([exe, "pull", m["tag"]], check=False).returncode
@@ -223,7 +224,7 @@ def pull_recommended(root: Path, run=subprocess.run) -> Callable[[ShareLimits, d
                 out.append(f"models: {m['tag']} already present")
             else:
                 out.append(f"models: skipped {m['tag']} ({m['reason']}); run `nebula-node models --apply` once Ollama is running")
-        return out or ["models: none of the listed models fit the GPU memory you chose to share"]
+        return out if len(out) > 1 else out + ["models: none of the listed models fit the GPU memory you chose to share"]
     return pull
 
 

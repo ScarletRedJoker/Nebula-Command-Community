@@ -8,6 +8,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import time
 from pathlib import Path
 from typing import Callable
 from xml.sax.saxutils import escape
@@ -61,7 +62,14 @@ def ollama_exe() -> str | None:
     return _which("ollama", [Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Ollama" / "ollama.exe"])
 
 
+def winget_present() -> bool:
+    return shutil.which("winget") is not None
+
+
 def winget_install(package: str, run: Runner) -> list[str]:
+    if not winget_present():
+        raise StepFailed(f"installing {package} needs winget, which this PC doesn't have: install \"App Installer\" from the Microsoft Store "
+                         "(or the program itself from its own website), then run Nebula node setup again")
     argv = ["winget", "install", "--id", package, "--exact", "--silent", "--disable-interactivity",
             "--accept-package-agreements", "--accept-source-agreements"]
     # -1978335189 (0x8A15002B): already installed / no newer version; not a failure for us.
@@ -107,13 +115,59 @@ def tailnet_join(state_dir: Path, node_id: str, run: Runner = subprocess.run, wi
 
 # ---- ollama -------------------------------------------------------------------------------------------------------------------
 
-def ollama_install(state_dir: Path, run: Runner = subprocess.run) -> str:
+def ollama_install(state_dir: Path, run: Runner = subprocess.run, ensure: Callable[[], str] | None = None) -> str:
+    """Install Ollama when the owner accepted its terms, then make sure it is running, so models can be pulled and shared now."""
     if ollama_exe():
-        return "Ollama is already installed; left as it is"
-    if not _accepted(state_dir, "ollama"):
-        raise StepFailed("Ollama is not installed and its terms were not accepted in setup")
-    winget_install("Ollama.Ollama", run)
-    return "installed Ollama (it starts in the tray when you sign in)"
+        done = "Ollama is already installed; left as it is"
+    else:
+        if not _accepted(state_dir, "ollama"):
+            raise StepFailed("Ollama is not installed and its terms were not accepted in setup")
+        winget_install("Ollama.Ollama", run)
+        done = "installed Ollama"
+    return f"{done}; {(ensure or ensure_ollama_running)()}"
+
+
+OLLAMA_URL = "http://127.0.0.1:11434"
+
+
+def ollama_answers(timeout: int = 3) -> bool:
+    import urllib.request
+    try:
+        with urllib.request.urlopen(f"{OLLAMA_URL}/api/version", timeout=timeout):  # noqa: S310 - fixed loopback address
+            return True
+    except OSError:
+        return False
+
+
+def ensure_ollama_running(probe: Callable[[], bool] = ollama_answers, popen: Callable[..., object] = subprocess.Popen,
+                          sleep: Callable[[float], None] = time.sleep, wait_seconds: int = 90, windows: bool | None = None) -> str:
+    """Start Ollama when it is installed but not answering, and wait for it. On Windows the tray app is started through
+    explorer.exe, so it runs as the signed-in user (with that user's models folder) even when setup runs as administrator."""
+    if probe():
+        return "Ollama is running"
+    exe = ollama_exe()
+    if not exe:
+        return "Ollama is not installed"
+    windows = platformx.is_windows() if windows is None else windows
+    try:
+        if windows:
+            app = Path(exe).with_name("ollama app.exe")
+            if app.is_file():
+                popen([os.path.join(os.environ.get("SystemRoot", "C:\\Windows"), "explorer.exe"), str(app)])
+            else:
+                popen([exe, "serve"], creationflags=getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        else:
+            return "Ollama is installed but not answering: start it (for example `systemctl start ollama`), then run setup again"
+    except OSError as exc:
+        return f"Ollama is installed but could not be started ({exc.__class__.__name__}): open Ollama from the Start menu"
+    waited = 0.0
+    while waited < wait_seconds:
+        sleep(3)
+        waited += 3
+        if probe():
+            return "started Ollama"
+    return "Ollama did not answer after starting it: open Ollama from the Start menu, then run `nebula-node models --apply`"
 
 
 # ---- share gate service -------------------------------------------------------------------------------------------------------

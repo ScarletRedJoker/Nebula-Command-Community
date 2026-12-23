@@ -153,8 +153,16 @@ def cmd_enroll(args: argparse.Namespace) -> int:
     print(f"  token fingerprint:       {fingerprint(token)}")
     print(f"  signing key fingerprint: {fingerprint(key)}")
     print(f"status: {answer.get('status', 'pending')}: waiting for owner approval in the dashboard (Fleet Nodes > Installer nodes).")
-    print("Check that the dashboard shows the same fingerprints, then run `nebula-install sync` once it is approved.")
+    print("Check that the dashboard shows the same fingerprints and approve it. Once approved, this PC starts serving by itself; "
+          f"`{self_command()} sync` applies the dashboard's choices right away.")
     return 0
+
+
+def self_command() -> str:
+    """How to call this program from a terminal: the packaged exe by its full path (its folder isn't on PATH), else nebula-install."""
+    if platformx.frozen():
+        return subprocess.list2cmdline([sys.executable]) if " " not in sys.executable else f'& "{sys.executable}"'
+    return "nebula-install"
 
 
 def cmd_doctor(args: argparse.Namespace) -> int:

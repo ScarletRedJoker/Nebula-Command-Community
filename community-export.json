@@ -3,8 +3,8 @@
   "exporter": "nebula-community-export",
   "communityVersion": "0.1.0",
   "exportTimestamp": "1970-01-01T00:00:00.000Z",
-  "sourceFingerprint": "2ea7e5d47e43f4e65a58f3c1f9704e0d5a1961750ab60b1eeb636ab7cd4c031c",
-  "treeChecksum": "7637fa3bffb2083b04b1d6af024e19dda537f7e99dc3ba99460eeab4862f7fdc",
+  "sourceFingerprint": "c98020dff673f839240f0dad3afc37c14c35c169c150311d8dbd33cf6ce25de2",
+  "treeChecksum": "8056725cd746c117e90f6b1b09a5308243527fbb15e2da1e87ea6a3434c806ec",
   "files": [
     {
       "path": ".dockerignore",
@@ -190,15 +190,15 @@
     },
     {
       "path": "node-installer/nebula_installer/__init__.py",
-      "sha256": "291e3fe94a746eb7d151baa1ec252c7de6b955a99f9295afad65a5c5e5da55d6",
+      "sha256": "4b047cc364ca8dace8a3a4ca6a5a5d9f0d7d6304ac41c7a3c1bf6050de737f27",
       "bytes": 239,
       "mode": "644",
       "feature": "community-application"
     },
     {
       "path": "node-installer/nebula_installer/cli.py",
-      "sha256": "954f5caca3a59fc5d8669b49fb50d051fac036c01c6e1db76702f2c60dda25f8",
-      "bytes": 36955,
+      "sha256": "28afd0a1c9e2205e837b2805dc61bb29571e7e44d8eaad49a6ff3fa3b101bfb1",
+      "bytes": 37383,
       "mode": "644",
       "feature": "community-application"
     },
@@ -309,8 +309,8 @@
     },
     {
       "path": "node-installer/nebula_installer/nodesteps.py",
-      "sha256": "3e6491eb9e06ba3d2f6dae70f1b4bf262ef52cee9cb1fec7c1c7371077fafcae",
-      "bytes": 22138,
+      "sha256": "5a5bcd4add6f221334679c0d10012fe759f05388db4b6488564eba023fd37cce",
+      "bytes": 24753,
       "mode": "644",
       "feature": "community-application"
     },
@@ -351,8 +351,8 @@
     },
     {
       "path": "node-installer/nebula_installer/setup.py",
-      "sha256": "c1c2c9ca1068cdfbd5d31ddc25d820074f638af7c1a2cd4d407032ba7a565968",
-      "bytes": 20558,
+      "sha256": "09d09fbc36cc47e8f7f55eba53951e323f1ad3edb55265f1de0eebf2a0086dc8",
+      "bytes": 20674,
       "mode": "644",
       "feature": "community-application"
     },
@@ -407,8 +407,8 @@
     },
     {
       "path": "node-installer/packaging/nebula-node.nsi",
-      "sha256": "9963a6bcd01a16b91419e84e23e57b10b787e19e146414a8b03651b5e865bb6a",
-      "bytes": 6501,
+      "sha256": "d9683c00071bc994265ab3957625ec40a3e60012584382d0881ccd020a10b864",
+      "bytes": 7201,
       "mode": "644",
       "feature": "community-application"
     },
@@ -456,8 +456,8 @@
     },
     {
       "path": "node-installer/tests/test_node_setup.py",
-      "sha256": "e1aa8b9edc93de5e2d0bb92e7ada09815805bde006bed60f30641937052cde7e",
-      "bytes": 38969,
+      "sha256": "1854eb7948d882817f6d1fe40750e1bd268c69e370c8f1ff4001897c4db55679",
+      "bytes": 41620,
       "mode": "644",
       "feature": "community-application"
     },

@@ -79,9 +79,20 @@ FunctionEnd
 
 Section "Nebula Command node" SecMain
   SectionIn RO
-  ; A running share gate holds its files open: stop it before replacing them (ignored when not installed yet).
+  ; Anything running from the install folder holds its files open (the share gate, the Link worker, the update notice, an open
+  ; setup window), so a rerun or upgrade could not replace them ("Can't write ... VCRUNTIME140_1.dll"). Stop the tasks, then end
+  ; any of this program's own processes that are left. Each is a no-op on a first install.
   nsExec::Exec '"$SYSDIR\schtasks.exe" /End /TN "\Nebula\ShareGate"'
   Pop $0
+  nsExec::Exec '"$SYSDIR\schtasks.exe" /End /TN "\Nebula\LinkWorker"'
+  Pop $0
+  nsExec::Exec '"$SYSDIR\taskkill.exe" /F /IM nebula-node.exe'
+  Pop $0
+  nsExec::Exec '"$SYSDIR\taskkill.exe" /F /IM nebula-node-update.exe'
+  Pop $0
+  nsExec::Exec '"$SYSDIR\taskkill.exe" /F /IM nebula-node-setup.exe'
+  Pop $0
+  Sleep 2000  ; let Windows release the files
   SetOutPath "$INSTDIR"
   File /r "${SRC}\*.*"
   WriteUninstaller "$INSTDIR\uninstall.exe"
@@ -103,8 +114,10 @@ Section "Nebula Command node" SecMain
   ; updates (`nebula-node.exe update settings --mode silent`, or the box in the setup window). Re-registering on an upgrade is harmless.
   nsExec::Exec '"$INSTDIR\nebula-node.exe" step update-tasks-install'
   Pop $0
-  ; An upgrade with the share gate already set up: start it again with the new files.
+  ; A rerun or upgrade with sharing and Link already set up: start them again with the new files (no-ops otherwise).
   nsExec::Exec '"$SYSDIR\schtasks.exe" /Run /TN "\Nebula\ShareGate"'
+  Pop $0
+  nsExec::Exec '"$SYSDIR\schtasks.exe" /Run /TN "\Nebula\LinkWorker"'
   Pop $0
 
   ${If} $ConfigFile != ""
