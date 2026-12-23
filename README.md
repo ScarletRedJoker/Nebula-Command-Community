@@ -67,6 +67,11 @@ psql "$DATABASE_URL" -f migrations/002_seed.sql
 installs Ollama on Windows with your consent, and downloads models that fit. Ready-made Windows and Linux builds are attached to
 this repository's GitHub Releases; see [setup-tool/README.md](setup-tool/README.md).
 
+## Contributor node installer
+
+`node-installer/` adds a Windows PC to an existing Nebula Command network, when its owner has invited you. You choose what is
+installed and shared, and the owner approves the PC. See [node-installer/README.md](node-installer/README.md).
+
 ## Remote Control installers
 
 `remote-control/` keeps Claude Code Remote Control, with Chrome, running on a Linux desktop or a Windows PC, so you can

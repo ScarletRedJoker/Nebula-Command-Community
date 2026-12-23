@@ -1,0 +1,12 @@
+{
+  "id": "ollama-windows",
+  "version": "1",
+  "description": "Ollama for the signed-in Windows user, installed with winget only when missing and only when its terms were accepted in setup. An existing Ollama is left untouched. Removing this component leaves Ollama installed.",
+  "roles": ["contributor"],
+  "platforms": ["windows"],
+  "risk": "low",
+  "steps": [
+    {"type": "run", "argv": ["@nebula", "--state-dir", "{{state_dir}}", "step", "ollama-install"], "timeout": 2400}
+  ],
+  "uninstall": []
+}

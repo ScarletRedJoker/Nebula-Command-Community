@@ -1,0 +1,13 @@
+{
+  "id": "tailnet-join-windows",
+  "version": "1",
+  "description": "Joins a Windows contributor machine to the homelab tailnet: installs Tailscale with winget if missing (only when its terms were accepted in setup), then runs tailscale up with the one-time auth key setup stored, and deletes the key. A machine already on a tailnet is left as it is.",
+  "roles": ["contributor"],
+  "platforms": ["windows"],
+  "risk": "medium",
+  "depends_on": ["node-identity"],
+  "steps": [
+    {"type": "run", "argv": ["@nebula", "--state-dir", "{{state_dir}}", "--node-id", "{{node_id}}", "step", "tailnet-join"], "timeout": 2400}
+  ],
+  "uninstall": []
+}

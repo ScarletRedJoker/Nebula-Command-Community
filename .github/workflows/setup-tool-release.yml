@@ -1,8 +1,8 @@
 name: Setup tool (build)
 
-# Builds nebula-community-setup from setup-tool/ only: a single Windows exe and a Linux tar.gz, each with a SHA256SUMS file.
-# Runs by hand (Actions > Setup tool > Run workflow) or on a setup-v* tag. A tag also creates a DRAFT release; a maintainer
-# checks it and publishes it by hand. The Windows build is unsigned until a code-signing certificate is set up.
+# Builds nebula-community-setup from setup-tool/ only: a Windows exe, a Linux tar.gz and an amd64 Debian package, each with a SHA256SUMS file.
+# Manual runs produce test artifacts only. A tag can create an unsigned DRAFT prerelease only after exact-commit CI,
+# payload inspection and package digest checks. It must not be published as a stable community download.
 
 on:
   workflow_dispatch:
@@ -30,6 +30,8 @@ jobs:
         working-directory: setup-tool
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
@@ -46,6 +48,8 @@ jobs:
         working-directory: setup-tool
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
@@ -57,6 +61,8 @@ jobs:
           & dist\nebula-community-setup.exe scan
           if ($LASTEXITCODE -ne 0) { throw "scan failed" }
           New-Item -ItemType Directory -Force out | Out-Null
+          python packaging/release_scan.py dist/nebula-community-setup.exe --report out/payload-scan-windows.json
+          if ($LASTEXITCODE -ne 0) { throw "candidate payload scan failed" }
           Move-Item dist\nebula-community-setup.exe "out\NebulaCommunitySetup-$v-unsigned.exe"
           Get-ChildItem out -Filter *.exe | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } |
             Out-File -Encoding ascii out\SHA256SUMS-windows.txt
@@ -77,6 +83,8 @@ jobs:
         working-directory: setup-tool
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ env.PYTHON_VERSION }}
@@ -88,17 +96,62 @@ jobs:
           pyinstaller --noconfirm --clean packaging/community-setup.spec
           ./dist/nebula-community-setup scan
           mkdir -p out
+          python packaging/release_scan.py dist/nebula-community-setup --report out/payload-scan-linux.json
           tar -C dist -czf "out/nebula-community-setup-$v-linux-x86_64.tar.gz" nebula-community-setup
-          (cd out && sha256sum *.tar.gz > SHA256SUMS-linux.txt && cat SHA256SUMS-linux.txt)
+          python packaging/debian_package.py --version "$v" --binary dist/nebula-community-setup --output "out/nebula-community-setup_${v}_amd64.deb"
+          dpkg-deb --info "out/nebula-community-setup_${v}_amd64.deb"
+          mkdir -p "$RUNNER_TEMP/debian-smoke"
+          dpkg-deb --extract "out/nebula-community-setup_${v}_amd64.deb" "$RUNNER_TEMP/debian-smoke"
+          "$RUNNER_TEMP/debian-smoke/usr/bin/nebula-community-setup" scan
+          (cd out && sha256sum *.tar.gz > SHA256SUMS-linux.txt && sha256sum *.deb > SHA256SUMS-debian.txt && cat SHA256SUMS-linux.txt SHA256SUMS-debian.txt)
       - uses: actions/upload-artifact@v5
         with:
           name: setup-tool-linux
           path: setup-tool/out/*
           if-no-files-found: error
 
-  release:
-    name: Draft release
+  release-gate:
+    name: Verify exact candidate and public-main CI
     needs: [windows, linux]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/setup-v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Require matching package version and successful CI on the tagged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(cd setup-tool && python -c 'import community_setup; print(community_setup.__version__)')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$GITHUB_REF_NAME" = "setup-v$version"
+          commit=$(git rev-parse HEAD)
+          # A tag-specific run or a successful run on a different SHA is insufficient.
+          runs=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
+            -f branch=main -f event=push -f head_sha="$commit" -F per_page=100)
+          run=$(python3 setup-tool/packaging/release_gate.py ci-run --sha "$commit" <<< "$runs")
+          jobs=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" -F per_page=100)
+          python3 setup-tool/packaging/release_gate.py ci-jobs <<< "$jobs"
+          printf 'Verified Community CI run %s for %s\n' "$run" "$commit"
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: setup-tool-*
+          merge-multiple: true
+          path: release
+      - name: Verify final package checksums and payload scan evidence
+        run: |
+          set -euo pipefail
+          python3 setup-tool/packaging/release_gate.py assets --directory release --tag "$GITHUB_REF_NAME"
+
+  release:
+    name: Draft unsigned candidate (not a community publication)
+    needs: [release-gate]
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/setup-v')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -114,6 +167,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --draft \
+          gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --verify-tag --draft --prerelease \
             --title "Community setup tool ${GITHUB_REF_NAME#setup-v}" \
-            --notes "Checks this computer, installs Ollama on Windows with your consent, and downloads models that fit. Verify the SHA256SUMS files before running. The Windows exe is not code-signed yet, so Windows shows an unknown-publisher warning."
+            --notes "Unsigned candidate only. CI, native executable smoke tests, candidate payload scans and SHA256 checks passed for the tagged commit. Not cleared for public distribution: platform signing, runtime privacy review and clean-machine lifecycle validation remain required."
+

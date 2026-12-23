@@ -1,0 +1,7 @@
+{
+  "_note": "min_vram_mb is a node's largest GPU. llama3.2:3b stays resident; gemma4:12b is loaded on demand (a 12 GB card qualifies). Edit here to change what a node of a given size runs. The installer only adds models; it never removes any.",
+  "models": [
+    {"tag": "llama3.2:3b", "role": "resident", "min_vram_mb": 4000, "context": 8192, "note": "always-on assistant"},
+    {"tag": "gemma4:12b", "role": "on_demand", "min_vram_mb": 10000, "context": 65536, "note": "larger model, loaded per request"}
+  ]
+}

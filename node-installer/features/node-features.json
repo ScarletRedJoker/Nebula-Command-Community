@@ -1,0 +1,136 @@
+{
+  "_note": "What a contributor node can choose to install. The setup wizard and `nebula-install setup` read this; each feature maps to installer components per operating system. Requirements are checked against the hardware scan. available:false items show greyed out with their reason so the owner of the machine knows what is coming.",
+  "features": [
+    {
+      "id": "join",
+      "title": "Join Nebula Command",
+      "category": "required",
+      "description": "Creates this machine's identity (a token and a signing key kept on this machine) and enrolls it with the dashboard using a one-time code. The network's owner approves the machine after you both compare fingerprints.",
+      "impact": "A few kilobytes in the Nebula data folder. Nothing runs in the background.",
+      "components": {
+        "windows": [
+          "node-identity"
+        ],
+        "linux": [
+          "node-identity"
+        ],
+        "darwin": [
+          "node-identity"
+        ]
+      },
+      "default": true
+    },
+    {
+      "id": "tailnet",
+      "title": "Also join the homelab network (Tailscale, optional)",
+      "category": "connection",
+      "description": "Not needed for sharing: the link connects out by itself. Installs Tailscale and joins the homelab tailnet with a one-time auth key, only if you want the owner's tools to reach this PC directly.",
+      "impact": "Tailscale runs in the background (small). Installing it accepts Tailscale's terms.",
+      "components": {
+        "windows": [
+          "tailnet-join-windows"
+        ]
+      },
+      "default": false,
+      "accepts_terms": "Tailscale (installed with winget)",
+      "provides_program": "tailscale"
+    },
+    {
+      "id": "ollama",
+      "title": "Local AI runtime (Ollama)",
+      "category": "compute",
+      "description": "Installs Ollama for this user if it is not already installed, so models run on this machine's GPU. You can use it yourself too.",
+      "impact": "About 1 GB plus the models you download. Ollama only uses the GPU while a model is loaded.",
+      "components": {
+        "windows": [
+          "ollama-windows"
+        ]
+      },
+      "requires": {
+        "min_ram_mb": 8000
+      },
+      "default": true,
+      "accepts_terms": "Ollama (installed with winget)",
+      "provides_program": "ollama"
+    },
+    {
+      "id": "share",
+      "title": "Share AI compute with the network",
+      "category": "compute",
+      "description": "Runs a small gatekeeper in front of your Ollama that answers pool requests within the limits you set: GPU memory, context size, how many requests at once, allowed models and hours. It steps aside while you game or work. It listens on this PC only (or the tailnet, if you chose Tailscale).",
+      "impact": "One background task (Python, about 30 MB of memory). GPU use only while a shared request runs.",
+      "components": {
+        "windows": [
+          "share-proxy-windows"
+        ],
+        "linux": [
+          "share-proxy-linux"
+        ]
+      },
+      "needs_features": [
+        "ollama"
+      ],
+      "requires": {
+        "min_vram_mb": 6000,
+        "gpu_vendors": [
+          "nvidia",
+          "amd"
+        ]
+      },
+      "default": true
+    },
+    {
+      "id": "link",
+      "title": "Connect to the Nebula pool (Nebula Link)",
+      "category": "connection",
+      "description": "Starts at boot and connects OUT to the Nebula relay so the pool can use your shared AI within your limits. No VPN, no open port, no firewall change. Your limits and pause rules still apply, and you can turn this off any time.",
+      "impact": "One small background task (Python). Outbound connections only.",
+      "components": {
+        "windows": [
+          "link-windows"
+        ]
+      },
+      "needs_features": [
+        "share"
+      ],
+      "default": true
+    },
+    {
+      "id": "models",
+      "title": "Download recommended models",
+      "category": "compute",
+      "description": "Pulls the models from the homelab list that fit inside the GPU memory you chose to share.",
+      "impact": "Several GB of disk per model, downloaded once.",
+      "components": {},
+      "action": "models",
+      "needs_features": [
+        "ollama"
+      ],
+      "requires": {
+        "min_vram_mb": 4000,
+        "min_disk_free_mb": 20000
+      },
+      "default": true
+    },
+    {
+      "id": "split-worker",
+      "title": "Split large models across machines (llama.cpp RPC)",
+      "category": "compute",
+      "description": "Lends this GPU to the homelab pool so one big model can run across several machines.",
+      "impact": "Runs while sharing is allowed.",
+      "components": {},
+      "available": false,
+      "unavailable_reason": "The pool worker runs on Linux only for now. A Windows worker comes later."
+    },
+    {
+      "id": "tasks",
+      "title": "Run project tasks for the network",
+      "category": "tasks",
+      "description": "Lets the homelab hand build or agent jobs to this machine.",
+      "impact": "Runs jobs in an isolated workspace.",
+      "components": {},
+      "available": false,
+      "unavailable_reason": "Not switched on yet: it needs a later release of the task worker and an approved co-developer account."
+    }
+  ]
+}

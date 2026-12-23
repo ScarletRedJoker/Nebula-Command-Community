@@ -1,0 +1,16 @@
+{
+  "id": "share-proxy-windows",
+  "version": "1",
+  "description": "Share gate on Windows: a scheduled task (LOCAL SERVICE, from boot) that serves the homelab from the local Ollama with a token, within the owner's limits, on port 11535 opened to the tailnet only.",
+  "roles": ["contributor"],
+  "platforms": ["windows"],
+  "ports": [11535],
+  "risk": "medium",
+  "depends_on": ["node-identity"],
+  "steps": [
+    {"type": "run", "argv": ["@nebula", "--state-dir", "{{state_dir}}", "step", "share-gate-install"], "timeout": 300}
+  ],
+  "uninstall": [
+    {"type": "run", "argv": ["@nebula", "--state-dir", "{{state_dir}}", "step", "share-gate-remove"], "timeout": 120}
+  ]
+}

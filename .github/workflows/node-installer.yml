@@ -1,0 +1,134 @@
+name: Node installer
+
+# Tests node-installer/ and builds the Windows setup exe from it: PyInstaller, then NSIS, with a SHA256SUMS file.
+# Runs on changes, by hand (Actions > Node installer > Run workflow) or on a node-v* tag. A tag also creates a DRAFT release;
+# a maintainer checks it and publishes it by hand. The build is unsigned until a code-signing certificate is set up.
+# Optional repository variables NODE_PORTAL_URL and NODE_RELAY_URL build those addresses into the exe; without them setup asks.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+    paths: ["node-installer/**", ".github/workflows/node-installer.yml"]
+    tags: ["node-v*"]
+  pull_request:
+    paths: ["node-installer/**", ".github/workflows/node-installer.yml"]
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+  PYINSTALLER_VERSION: "6.16.0"
+  PYTEST_VERSION: "8.4.2"
+
+jobs:
+  test:
+    name: Node installer tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            tests: tests
+          - os: windows-2025
+            tests: tests/test_node_setup.py  # the other tests check POSIX file modes
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: node-installer
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: python -m pip install "pytest==${{ env.PYTEST_VERSION }}"
+      - run: python -m pytest -q ${{ matrix.tests }}
+
+  windows:
+    name: Windows setup exe
+    needs: test
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: node-installer
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Build tools
+        run: |
+          python -m pip install "pyinstaller==${{ env.PYINSTALLER_VERSION }}"
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) {
+            if (-not (Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
+            "${env:ProgramFiles(x86)}\NSIS" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          }
+      - name: Version
+        id: version
+        run: |
+          $v = ((python packaging/version_info.py ${{ github.run_number }}) -split '\.')[0..2] -join '.'
+          if ($env:GITHUB_REF -like 'refs/tags/node-v*' -and $env:GITHUB_REF_NAME -ne "node-v$v") {
+            throw "tag $env:GITHUB_REF_NAME does not match version $v in nebula_installer/__init__.py"
+          }
+          "short=$v" >> $env:GITHUB_OUTPUT
+      - name: Built-in addresses (optional)
+        env:
+          PORTAL: ${{ vars.NODE_PORTAL_URL }}
+          RELAY: ${{ vars.NODE_RELAY_URL }}
+        run: |
+          if ($env:PORTAL -or $env:RELAY) {
+            @{ portal = "$env:PORTAL"; relay = "$env:RELAY" } | ConvertTo-Json | Out-File -Encoding utf8 site.json
+          }
+      - name: Build executables
+        run: pyinstaller --noconfirm --clean packaging/nebula-node.spec
+      - name: Smoke test
+        run: |
+          $exe = "dist\nebula-node\nebula-node.exe"
+          $state = "$env:RUNNER_TEMP\nebula-smoke"
+          & $exe --state-dir $state scan
+          if ($LASTEXITCODE -ne 0) { throw "scan failed" }
+          & $exe --state-dir $state setup --list-features
+          if ($LASTEXITCODE -ne 0) { throw "list-features failed" }
+          & $exe --state-dir $state setup --unattended --features ollama,tailnet
+          if ($LASTEXITCODE -ne 3) { throw "setup without answers should stop with exit code 3, got $LASTEXITCODE" }
+          if (Test-Path "$state\consent.json") { throw "setup changed something while answers were missing" }
+          $global:LASTEXITCODE = 0  # the expected exit code 3 above must not fail the step
+      - name: Build setup exe
+        run: |
+          $name = "NebulaNodeSetup-${{ steps.version.outputs.short }}-unsigned.exe"
+          makensis /NOCD /V3 /WX "/DVERSION=${{ steps.version.outputs.short }}" "/DSRC=dist\nebula-node" "/DOUT=dist\$name" packaging\nebula-node.nsi
+          if ($LASTEXITCODE -ne 0) { throw "makensis failed" }
+          New-Item -ItemType Directory -Force out | Out-Null
+          Move-Item "dist\$name" out\
+          "$((Get-FileHash "out\$name" -Algorithm SHA256).Hash.ToLower())  $name" | Out-File -Encoding ascii out\SHA256SUMS-windows.txt
+          Get-Content out\SHA256SUMS-windows.txt
+      - uses: actions/upload-artifact@v5
+        with:
+          name: node-installer-windows
+          path: node-installer/out/*
+          if-no-files-found: error
+
+  release:
+    name: Draft release
+    needs: windows
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/node-v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: node-installer-windows
+          path: release
+      - name: Create a draft release (not published)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --draft \
+            --title "Nebula node installer ${GITHUB_REF_NAME#node-v}" \
+            --notes "Adds a Windows PC to a Nebula Command network as a contributor node; its owner chooses what is installed and shared. See node-installer/README.md. Check the exe against SHA256SUMS-windows.txt. It is not code-signed, so Windows shows an unknown-publisher warning."

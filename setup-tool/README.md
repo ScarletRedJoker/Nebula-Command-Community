@@ -25,8 +25,11 @@ Exit codes: 0 done, 1 a step failed, 2 bad arguments, 3 an answer was needed but
 
 ## Downloads
 
-Builds are attached to this repository's GitHub Releases with a `SHA256SUMS` file. Check the checksum before running a build.
-The current Windows build is **not code-signed**, so Windows SmartScreen shows an "unknown publisher" warning when it is opened.
+Manual builds are test artifacts. A matching `setup-vX.Y.Z` tag on a commit with successful Community CI on main can create an **unsigned draft prerelease**, not a stable public download. Both native builds must pass the executable scan, and the final packages must match their hashes and payload scan reports. Candidates include a Windows unsigned EXE, a Linux x86_64 tarball, and a Debian amd64 package (Debian 12 or compatible distributions with glibc 2.35 or newer). The Debian package installs only a command-line setup executable and license, with no maintainer scripts, services, or automatic node enrollment.
+
+After a candidate has been cleared for publication, verify its SHA256 checksum before installing the Debian package with `sudo apt install ./nebula-community-setup_0.1.1_amd64.deb`. Remove it with `sudo apt remove nebula-community-setup`. The setup tool is not the standalone desktop interface or Android companion, and does not automatically share resources or enable cloud providers.
+
+Before publishing stable downloads, maintainers must validate clean-machine install, upgrade, repair and uninstall; local-only operation and network behavior; dependency licenses and vulnerability reports; platform signing and provenance; and the exact final signed package digests. A scan passing is not a guarantee that the binary is free of sensitive data or vulnerabilities. Do not publish an unsigned candidate as a stable installer.
 
 ## From source
 
@@ -39,3 +42,4 @@ python -m unittest discover -s tests
 ```
 
 Builds are made by `.github/workflows/setup-tool-release.yml` from this folder alone, with PyInstaller.
+

@@ -1,0 +1,17 @@
+{
+  "id": "share-proxy-linux",
+  "version": "1",
+  "description": "Share gate on Linux: a hardened systemd unit (dynamic user, read-only system) that serves the homelab from the local Ollama with a token, within the owner's limits, on the tailnet address only.",
+  "roles": ["contributor"],
+  "platforms": ["linux"],
+  "ports": [11535],
+  "requires": ["systemctl"],
+  "risk": "medium",
+  "depends_on": ["node-identity"],
+  "steps": [
+    {"type": "run", "argv": ["@nebula", "--state-dir", "{{state_dir}}", "step", "share-gate-install"], "timeout": 300}
+  ],
+  "uninstall": [
+    {"type": "run", "argv": ["@nebula", "--state-dir", "{{state_dir}}", "step", "share-gate-remove"], "timeout": 120}
+  ]
+}

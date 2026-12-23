@@ -7,3 +7,9 @@ setup-tool/build/
 setup-tool/dist/
 setup-tool/out/
 __pycache__/
+node-installer/packaging/build/
+node-installer/build/
+node-installer/dist/
+node-installer/out/
+node-installer/site.json
+.pytest_cache/

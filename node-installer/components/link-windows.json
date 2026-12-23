@@ -1,0 +1,43 @@
+{
+  "id": "link-windows",
+  "version": "1",
+  "description": "Nebula Link on Windows: a scheduled task (LOCAL SERVICE, from boot) that connects OUT to the pool relay and serves requests through the local share gate. No port is opened and no VPN is needed.",
+  "roles": [
+    "contributor"
+  ],
+  "platforms": [
+    "windows"
+  ],
+  "ports": [],
+  "risk": "medium",
+  "depends_on": [
+    "node-identity",
+    "share-proxy-windows"
+  ],
+  "steps": [
+    {
+      "type": "run",
+      "argv": [
+        "@nebula",
+        "--state-dir",
+        "{{state_dir}}",
+        "step",
+        "link-install"
+      ],
+      "timeout": 300
+    }
+  ],
+  "uninstall": [
+    {
+      "type": "run",
+      "argv": [
+        "@nebula",
+        "--state-dir",
+        "{{state_dir}}",
+        "step",
+        "link-remove"
+      ],
+      "timeout": 120
+    }
+  ]
+}

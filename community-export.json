@@ -3,8 +3,8 @@
   "exporter": "nebula-community-export",
   "communityVersion": "0.1.0",
   "exportTimestamp": "1970-01-01T00:00:00.000Z",
-  "sourceFingerprint": "4e436f4354b550a3411bafde72f6cc66b6b1c3d0c6bfdcb6b02177ed40ef1b59",
-  "treeChecksum": "75f971316dd57eacd8ac73cfdb712e82a56b4b115f06ea555b192a60d1f89831",
+  "sourceFingerprint": "075f67de2bea70bd439b6e729709929b1bd513deec385078fbf2d18a105df84b",
+  "treeChecksum": "c7f2d43abd815e0986e7b4df38d6100c3f6048e7184a8308b9fe6673ec9b00cc",
   "files": [
     {
       "path": ".dockerignore",
@@ -56,6 +56,13 @@
       "feature": "community-application"
     },
     {
+      "path": ".github/workflows/node-installer.yml",
+      "sha256": "ae865e7888308d147c4f451f290c8b4e729da4d0cf6e0548b7be69f2d21ce13f",
+      "bytes": 5682,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
       "path": ".github/workflows/remote-control.yml",
       "sha256": "9a2c5d76c009b0e455c6f9b87cbd2cb26a474a0685c087e574ca88ec63e9934a",
       "bytes": 3677,
@@ -64,15 +71,15 @@
     },
     {
       "path": ".github/workflows/setup-tool-release.yml",
-      "sha256": "5886a8ac853b3546798338b60cf6eddce2992fb7a11f6d8bd691538a7602428b",
-      "bytes": 4313,
+      "sha256": "36028fbea1da3c09dfe2562f6e60a79f00c99889bfec0166351ecd10f76a22af",
+      "bytes": 7179,
       "mode": "644",
       "feature": "community-application"
     },
     {
       "path": ".gitignore",
-      "sha256": "6c04f3e17a97058aada01a1002a2656970501bf86d6dcd3c0543105a3022ab6f",
-      "bytes": 126,
+      "sha256": "093e51c306f29a58bf0c44cfeab8ca5dc6a05bfb52aadb83a6a9fb8bb4d1047d",
+      "bytes": 261,
       "mode": "644",
       "feature": "community-application"
     },
@@ -115,6 +122,349 @@
       "path": "migrations/003_command.sql",
       "sha256": "b20b5a9493fb5fc5257138b27fec296b92fef61b60b87db83708152d53c61f9a",
       "bytes": 3953,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/components/link-windows.json",
+      "sha256": "e1d64d94c3a79d4332240dbe99d6cf9dd1c5c8af9847f91c053c1e7a82fe6b42",
+      "bytes": 845,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/components/node-identity.json",
+      "sha256": "c3f7e484eface777c28dc05a4afd2a814faea0bd6e397f42eb3410bd9b901569",
+      "bytes": 450,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/components/ollama-windows.json",
+      "sha256": "ebd655ab9d8274045f111d91273e2bbdb7b87b8f4f35ad3e0f11f5a082f7456b",
+      "bytes": 507,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/components/share-proxy-linux.json",
+      "sha256": "3c6eebd59ce150394c29b55dc98fd68f96d131f61633ac10ab947cfdbc66a7cc",
+      "bytes": 699,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/components/share-proxy-windows.json",
+      "sha256": "0b2ca227e15e460bac144b05d353f0339d55f25372c9605db4d4f8e27fdac360",
+      "bytes": 676,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/components/tailnet-join-windows.json",
+      "sha256": "1238da7bcdef230256748f8491e3666941675f236eaf362e2828d34e9ecb18a5",
+      "bytes": 645,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/features/node-features.json",
+      "sha256": "6c8de0c1a72ee1e8d34bd90a8b1d116af99159fd9d9c8ef55977f33106313415",
+      "bytes": 5231,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/hub/catalog.json",
+      "sha256": "3c34b4079f6c420a30cf40f034169208fde6269a745101ec89c05cdc0e4bd702",
+      "bytes": 3501,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/models/models.json",
+      "sha256": "6744e710add7bea488e452686e02ea44442a82d4d2fbd13a804c2be785d84817",
+      "bytes": 514,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/__init__.py",
+      "sha256": "291e3fe94a746eb7d151baa1ec252c7de6b955a99f9295afad65a5c5e5da55d6",
+      "bytes": 239,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/cli.py",
+      "sha256": "55469c6b4fa0e21039ffebd21d2b9a5e59156878edebbf47dcec9725991ffe4c",
+      "bytes": 35589,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/consent.py",
+      "sha256": "65a4613b161493e3cbc9873ad85938395329184e7a0a807ec5bb668ca87689fd",
+      "bytes": 3756,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/doctor.py",
+      "sha256": "cdb4ec2699a41b733bf8632b1b06c942551da98b966113aa900e7f593ebd3b8f",
+      "bytes": 2495,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/engine.py",
+      "sha256": "5c2351a9cf90f6f2721cc2eca7bef9ae16773df2cf3538f52da5bfda5a545637",
+      "bytes": 2473,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/executor.py",
+      "sha256": "5aee9a79a4ebd98305cdf5ae91a8ca0aa55122259c303bfeca9f135207e834af",
+      "bytes": 3982,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/features.py",
+      "sha256": "da5c9a24026188a7f8415d7ef250e5cb4f203bbadf785dfc577911c16eb03bd5",
+      "bytes": 8654,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/governance.py",
+      "sha256": "98274468a2512b970452858251fd618d076060b85aa30d5ca1ee437467eb5a1c",
+      "bytes": 1479,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/gui.py",
+      "sha256": "650ea3d5bfa7a4fe21ee09629388bd8cb9f651ed5e09d7c2fe672a7de48cb9df",
+      "bytes": 16109,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/hub.py",
+      "sha256": "1b09ea8fca3957e8127c90c5f3a665186b993064d759e77e1a15ecbece1c4250",
+      "bytes": 17814,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/hubgui.py",
+      "sha256": "b00c1916201eaa757808f309a3e68a8884589fab1a15fe80a6aaddd6af250b8a",
+      "bytes": 4328,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/hwscan.py",
+      "sha256": "4802e1df563a2a0c2aae4203222de42f4d42a7d4519a2cc1ddd28e6d376125c9",
+      "bytes": 12537,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/jobs.py",
+      "sha256": "23c4f0cc64128554511c07a6242d0c4bfea4bd6c32631169cb64976f7b608f14",
+      "bytes": 16395,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/linkworker.py",
+      "sha256": "106827a80131d8d4c6215025a011a6876dce74b28cc43db19ff5dd0c727a0f31",
+      "bytes": 4265,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/manifest.py",
+      "sha256": "ebaf877a5a501f9f4e6b1a095d82b7e5d7f000f18a359d5806733d13a037a02e",
+      "bytes": 5091,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/models.py",
+      "sha256": "d93ee690b9f5132be53b609e0831e0058b16952ee1ac5184b98feab82c7ad94e",
+      "bytes": 2060,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/nodeconfig.py",
+      "sha256": "b2e174ef900cbcd05d97d524533f91c9fe83e2dd12b7dec741768aeca8494b5a",
+      "bytes": 10653,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/nodesteps.py",
+      "sha256": "3e6491eb9e06ba3d2f6dae70f1b4bf262ef52cee9cb1fec7c1c7371077fafcae",
+      "bytes": 22138,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/planner.py",
+      "sha256": "437ce3c55366d19d724ae39b0339337b0f01bb782082a3c24c5bf8aa21bdfc02",
+      "bytes": 2698,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/platformx.py",
+      "sha256": "5447d6b65052f5f177485d1ba3def218c6ee5f19e8e26b7c15a76c817636d823",
+      "bytes": 3782,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/portal.py",
+      "sha256": "30f64ba6b73b8649b86148f5227d52a054b15530f5d92c6f23f0bdb7a8f0d820",
+      "bytes": 7093,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/preflight.py",
+      "sha256": "92c067684c423943ec3b2103aceee9ec6a70c877f87746960211d58a1c7ca586",
+      "bytes": 1641,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/secretsgen.py",
+      "sha256": "fcfc5624ec0e833f094b6615708c95284936cf231bc467eb40bad7df587c18bd",
+      "bytes": 2066,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/setup.py",
+      "sha256": "c1c2c9ca1068cdfbd5d31ddc25d820074f638af7c1a2cd4d407032ba7a565968",
+      "bytes": 20558,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/shareproxy.py",
+      "sha256": "d9637a1cf5577fab0be3367472bc4f03a0835c62a598c2d6ba48c233fb15a8e9",
+      "bytes": 23241,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/site.py",
+      "sha256": "cb73cfd452e267516fe8544e42d775129005dd907a2cc207edec714b0c993455",
+      "bytes": 1135,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/state.py",
+      "sha256": "aaac4df7a841781b2d5b5b8eb1f9f1d79bffb0d9443a298c324dcc09b9323a3b",
+      "bytes": 1949,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/updatenotify.py",
+      "sha256": "7963b86b8709a9148e89f04d5a1e499d0b082873b6ff71ec3622e1e18f5c6e98",
+      "bytes": 3224,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula_installer/updater.py",
+      "sha256": "aad936271c1630d7e4b0b1c44db9a67e9a9b2990c3791a2bc23022f99ab38eeb",
+      "bytes": 28713,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/nebula-install",
+      "sha256": "54899b38370e452a2d46340bc0d834fc42ea987ed9ce99781c277108ff118de4",
+      "bytes": 179,
+      "mode": "755",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/packaging/nebula_node_main.py",
+      "sha256": "d20d5d531bfc4471215af42b690cb142f95bc9f2956e95ccd9e4f5e9355a213a",
+      "bytes": 892,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/packaging/nebula-node.nsi",
+      "sha256": "9963a6bcd01a16b91419e84e23e57b10b787e19e146414a8b03651b5e865bb6a",
+      "bytes": 6501,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/packaging/nebula-node.spec",
+      "sha256": "f2dea18e0375d305aff41e4ae498712ab391792b4a4fe3351cfecde280325967",
+      "bytes": 2021,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/packaging/version_info.py",
+      "sha256": "ff0e4fd47a28149947d6d2ab26d9dd42f3f8a4dfba1e2b3e853c4100d9943327",
+      "bytes": 1227,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/README.md",
+      "sha256": "a420645c6fa4f4c937927151b695ae5b13ec2297da585681999c685d03f5d93b",
+      "bytes": 6004,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/tests/test_enroll.py",
+      "sha256": "9990933710ab7a4901f6576a9ac74422f0a5042c4b651dad946c31faf57b7228",
+      "bytes": 10741,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/tests/test_installer.py",
+      "sha256": "1672d1d8ae2ae95c1e456d79c954b41f7790e5db777c054d30cb53a050ddf863",
+      "bytes": 12744,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/tests/test_jobs.py",
+      "sha256": "d5e467aab8eee9684b882759a240297212fb3a8ff39ee694c66977ff65bca9a8",
+      "bytes": 11838,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/tests/test_node_setup.py",
+      "sha256": "e1aa8b9edc93de5e2d0bb92e7ada09815805bde006bed60f30641937052cde7e",
+      "bytes": 38969,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "node-installer/tests/test_updater.py",
+      "sha256": "8085c3bb128030ed6a6f718ab2faeb51c75f592ab0da473e523f3608f0c4b11e",
+      "bytes": 17024,
       "mode": "644",
       "feature": "community-application"
     },
@@ -183,8 +533,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "1b8cb57f52b19f5b7ad1c9958c3812e2c9e62747e07951f7d6c80b07e69c7b5b",
-      "bytes": 6345,
+      "sha256": "bef8c545e1884856846c9e59b1108dec8f093aee95d431533ee3840ebe2c4d99",
+      "bytes": 6614,
       "mode": "644",
       "feature": "community-application"
     },
@@ -281,7 +631,7 @@
     },
     {
       "path": "setup-tool/community_setup/__init__.py",
-      "sha256": "855aaa7b9aaecf80c526d39997ae6950becdb53bf23b9f6ccdca101773564979",
+      "sha256": "e1ccdee48a6a1657ce8d6d0742e6761dae30f60aaffe7f8ac2952f59a59cf9cd",
       "bytes": 148,
       "mode": "644",
       "feature": "community-application"
@@ -336,9 +686,44 @@
       "feature": "community-application"
     },
     {
+      "path": "setup-tool/packaging/debian_package.py",
+      "sha256": "b9e9636fb0ea9597e846c5f910f58dea2e67f8fed048fcbdeea9df2a67df26a1",
+      "bytes": 5077,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "setup-tool/packaging/release_gate.py",
+      "sha256": "c8695c14ee07cb8ce74ac0ca605b70485b50cf9768efdd0ec81ecb21136e9b41",
+      "bytes": 4438,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "setup-tool/packaging/release_scan.py",
+      "sha256": "652e756a2436eb6794527c7c4cf095d0667debe26d89c89c134819f9add0addb",
+      "bytes": 5101,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
       "path": "setup-tool/README.md",
-      "sha256": "2c25dc8a7d54e7c6441880fefa101acd6c7dcccf894c78a3b76b386257f8a058",
-      "bytes": 1918,
+      "sha256": "446a20a02a209a52de82b9296b494fccdd78c4adcfe3dc30ea617e80cc3b76aa",
+      "bytes": 3108,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "setup-tool/tests/test_release_gate.py",
+      "sha256": "181241481c161a3e3c31705b91524196f85f0da47d9e37fcfa7f60aa163a54cb",
+      "bytes": 6425,
+      "mode": "644",
+      "feature": "community-application"
+    },
+    {
+      "path": "setup-tool/tests/test_release_scan.py",
+      "sha256": "33ca02f3f9d4524a1ca51d17b2141b1229e4d3e399970841e4d40923d83c1b1c",
+      "bytes": 2658,
       "mode": "644",
       "feature": "community-application"
     },

@@ -1,0 +1,11 @@
+{
+  "id": "node-identity",
+  "version": "1",
+  "description": "Per-node token and signing key for the web portal. Existing values are kept on every update.",
+  "roles": ["all"],
+  "steps": [
+    {"type": "ensure_dir", "path": "{{state_dir}}", "mode": "0700"},
+    {"type": "env_file", "path": "{{state_dir}}/node.env", "generate": ["NEBULA_NODE_TOKEN", "NEBULA_NODE_SIGNING_KEY"], "fixed": {"NEBULA_NODE_ID": "{{node_id}}"}}
+  ],
+  "uninstall": []
+}
